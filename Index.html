@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limit Explorer - Math 1 Project</title>
+<style>
+  :root {
+    --paper: #f5f2ea;
+    --card: #ffffff;
+    --ink: #22302b;
+    --soft: #6f6a5f;
+    --line: #e5dfd1;
+    --teal: #0f6b5c;
+    --teal-soft: #e6f2ee;
+    --amber: #a9601c;
+    --amber-soft: #fbeee1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--teal); color: #fff;
+    display: grid; place-items: center;
+    font-size: 19px; font-weight: 700;
+  }
+  h1 { font-size: 19px; margin: 0; letter-spacing: .2px; }
+  .kicker {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--soft); margin-top: 1px;
+  }
+  .who { font-size: 12.5px; color: var(--soft); text-align: right; line-height: 1.45; }
+  .who b { color: var(--ink); font-weight: 600; }
+  main {
+    max-width: 1060px; margin: 0 auto; padding: 22px 26px 40px;
+    display: grid; grid-template-columns: 1.02fr 1fr; gap: 18px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 20px 18px;
+  }
+  .wide { grid-column: 1 / -1; }
+  .tag {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.3px;
+    color: var(--soft); margin-bottom: 12px;
+  }
+  label.field { display: block; margin-bottom: 12px; }
+  label.field span.name {
+    display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid #d9d2c2; border-radius: 10px;
+    background: #fdfcf9; color: var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+  }
+  input:focus { outline: 2px solid #bcdcd4; border-color: var(--teal); }
+  .hint { font-size: 12.5px; color: var(--soft); margin: -4px 0 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 10px;
+    border: 1px solid transparent;
+  }
+  .go {
+    width: 100%; padding: 12px; background: var(--teal); color: #fff;
+    font-weight: 600; font-size: 15px; margin-top: 4px;
+  }
+  .go:hover { background: #0c5a4d; }
+  .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chip {
+    padding: 7px 11px; font-size: 12.5px; background: #f4f1e9;
+    border: 1px solid var(--line); color: var(--soft);
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+  .func {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px; background: #faf8f2; border: 1px dashed var(--line);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;
+    word-break: break-word;
+  }
+  .verdict { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .big {
+    font-size: 40px; font-weight: 700; letter-spacing: -.5px;
+    color: var(--teal); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .big.bad { color: var(--amber); font-size: 27px; }
+  .cap { font-size: 13px; color: var(--soft); }
+  .facts { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 4px; }
+  .fact {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid #f0ece1; font-size: 13.5px;
+  }
+  .fact:last-child { border-bottom: 0; }
+  .fact .k { color: var(--soft); }
+  .pill {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    background: #f1eee5; color: var(--soft); font-weight: 600;
+  }
+  .pill.yes { background: var(--teal-soft); color: var(--teal); }
+  .pill.no { background: var(--amber-soft); color: var(--amber); }
+  .say {
+    margin: 14px 0 0; font-size: 13.5px; color: #3b4a44;
+    background: #faf8f2; border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0; padding: 10px 12px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td {
+    padding: 8px 10px; text-align: right;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; color: var(--soft); font-weight: 600;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody tr:nth-child(even) { background: #faf8f2; }
+  canvas { width: 100%; height: 240px; display: block; }
+  .plotnote { font-size: 12.5px; color: var(--soft); margin-top: 8px; }
+  .err { color: var(--amber); font-size: 13px; margin-top: 10px; }
+  footer {
+    max-width: 1060px; margin: 0 auto; padding: 0 26px 30px;
+    font-size: 12px; color: var(--soft);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">&int;</div>
+    <div>
+      <h1>Limit Explorer</h1>
+      <div class="kicker">Math 1 &middot; CBS102 &middot; Project 2</div>
+    </div>
+  </div>
+  <div class="who">
+    <b>Jana Khattab</b> 2601248<br>
+    <b>Kenzy Rabea</b> 2601242
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="tag">Your function</div>
+
+    <label class="field">
+      <span class="name">p(x), the top</span>
+      <input type="text" id="top" value="1 0 0 -8" spellcheck="false">
+    </label>
+
+    <label class="field">
+      <span class="name">q(x), the bottom</span>
+      <input type="text" id="bottom" value="1 -2" spellcheck="false">
+    </label>
+
+    <div class="hint">Write the numbers from the highest power of x, with spaces.
+      1 0 0 -8 means x^3 - 8. Leave a 0 where a power is missing.</div>
+
+    <div class="row2">
+      <label class="field">
+        <span class="name">Point a</span>
+        <input type="number" id="point" value="2" step="any">
+      </label>
+    </div>
+
+    <button class="go" id="run">Check the limit</button>
+    <div class="chips">
+      <button class="chip" data-top="1 0 0 -8" data-bottom="1 -2"
+              data-point="2">Example 1</button>
+      <button class="chip" data-top="1 1" data-bottom="1 -3"
+              data-point="3">Example 2</button>
+      <button class="chip" data-top="3 0 2" data-bottom="1 0 -4"
+              data-point="5">Example 3</button>
+    </div>
+    <div class="err" id="error"></div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <div class="tag">What the program found</div>
+    <div class="func" id="showFunc">f(x) = (x^3 - 8) / (x - 2)</div>
+    <div class="verdict">
+      <div class="big" id="bigValue">12</div>
+      <div class="cap" id="bigCap">the limit as x goes to 2</div>
+    </div>
+    <div class="facts">
+      <div class="fact"><span class="k">Value at a</span>
+        <span class="pill" id="fValue">not defined</span></div>
+      <div class="fact"><span class="k">Continuous at a</span>
+        <span class="pill" id="fCont">no</span></div>
+      <div class="fact"><span class="k">Vertical asymptote</span>
+        <span class="pill" id="fVert">none</span></div>
+      <div class="fact"><span class="k">Horizontal asymptote</span>
+        <span class="pill" id="fHoriz">none</span></div>
+    </div>
+    <div class="say" id="say">The two sides settle on the same number.</div>
+  </section>
+
+  <section class="panel wide">
+    <div class="tag">Walking in from both sides</div>
+    <table>
+      <thead>
+        <tr><th>step h</th><th>f(a - h)</th><th>f(a + h)</th><th>gap</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section class="panel wide">
+    <div class="tag">The graph near a</div>
+    <canvas id="plot" height="240"></canvas>
+    <div class="plotnote" id="plotNote"></div>
+  </section>
+</main>
+
+<footer>
+  Math 1 (CBS102) final project. Written by Jana Khattab and Kenzy Rabea.
+</footer>
+
+<script>
+const STEP_TEXT = ["1e-1", "1e-2", "1e-3", "1e-4", "1e-5", "1e-6"];
+const STEP_SIZE = [0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001];
+
+// Read "1 0 0 -8" into a list of numbers, highest power first.
+function readNumbers(text) {
+  const parts = text.trim().split(/[\s,]+/).filter(s => s.length > 0);
+  if (parts.length === 0) return null;
+  const out = [];
+  for (const part of parts) {
+    const v = Number(part);
+    if (!isFinite(v)) return null;
+    out.push(v);
+  }
+  return out;
+}
+
+// The program keeps c[0] for the number with no x, c[1] for x, and so on.
+function toCoefficients(highFirst) {
+  return highFirst.slice().reverse();
+}
+
+function evaluate(c, x) {
+  let total = 0;
+  for (let i = 0; i < c.length; i++) total += c[i] * Math.pow(x, i);
+  return total;
+}
+
+function degree(c) {
+  let d = c.length - 1;
+  while (d > 0 && Math.abs(c[d]) < 1e-12) d--;
+  return d;
+}
+
+// Rounding noise from the table is removed before an answer is shown.
+function clean(v) {
+  const answer = Math.round(v * 1e9) / 1e9;
+  return answer === 0 ? 0 : answer;
+}
+
+function shortNumber(v) {
+  return String(Number(v.toPrecision(6)));
+}
+
+function polynomialText(c) {
+  let text = "";
+  for (let i = c.length - 1; i >= 0; i--) {
+    const v = c[i];
+    if (Math.abs(v) < 1e-12) continue;
+    const size = Math.abs(v);
+    let term;
+    if (i === 0) term = shortNumber(size);
+    else if (i === 1) term = Math.abs(size - 1) < 1e-12 ? "x" : shortNumber(size) + "x";
+    else term = Math.abs(size - 1) < 1e-12 ? "x^" + i : shortNumber(size) + "x^" + i;
+    if (text === "") text = (v < 0 ? "-" : "") + term;
+    else text += (v < 0 ? " - " : " + ") + term;
+  }
+  return text === "" ? "0" : text;
+}
+
+function number(v) {
+  if (Number.isNaN(v)) return "n/a";
+  if (!isFinite(v)) return v > 0 ? "+inf" : "-inf";
+  const size = Math.abs(v);
+  if (size !== 0 && (size >= 100000 || size < 0.0001)) return v.toExponential(3);
+  return v.toFixed(6);
+}
+
+function work(topC, bottomC, a) {
+  const rows = [];
+  for (let k = 0; k < STEP_SIZE.length; k++) {
+    const h = STEP_SIZE[k];
+    const leftBottom = evaluate(bottomC, a - h);
+    const rightBottom = evaluate(bottomC, a + h);
+    const left = evaluate(topC, a - h) / leftBottom;
+    const right = evaluate(topC, a + h) / rightBottom;
+    rows.push({ step: STEP_TEXT[k], left: left, right: right,
+                gap: Math.abs(left - right) });
+  }
+
+  const last = rows.length - 1;
+  const leftRuns = Math.abs(rows[last].left) > 1e4 &&
+                   Math.abs(rows[last].left) > 10 * Math.abs(rows[0].left);
+  const rightRuns = Math.abs(rows[last].right) > 1e4 &&
+                    Math.abs(rows[last].right) > 10 * Math.abs(rows[0].right);
+
+  let found = false, infinite = false, limit = 0, message = "";
+  if (!leftRuns && !rightRuns) {
+    const gap = Math.abs(rows[last].left - rows[last].right);
+    const scale = 1 + Math.abs(rows[last].left) + Math.abs(rows[last].right);
+    if (gap <= 0.001 * scale) {
+      found = true;
+      limit = clean((rows[last].left + rows[last].right) / 2);
+      message = "Both columns head for the same number, so the limit is " +
+                shortNumber(limit) + ".";
+    } else {
+      message = "The two columns head for different numbers, so the limit does not exist.";
+    }
+  } else if (leftRuns && rightRuns && (rows[last].left > 0) === (rows[last].right > 0)) {
+    infinite = true;
+    message = rows[last].left > 0
+      ? "Both sides climb without stopping, so the limit is +infinity."
+      : "Both sides fall without stopping, so the limit is -infinity.";
+  } else if (leftRuns && rightRuns) {
+    message = "The two sides run away in opposite directions, so the limit does not exist.";
+  } else {
+    message = "One side runs away and the other does not, so the limit does not exist.";
+  }
+
+  const qAtA = evaluate(bottomC, a);
+  const defined = Math.abs(qAtA) > 1e-12;
+  const valueAtA = defined ? clean(evaluate(topC, a) / qAtA) : 0;
+
+  const topDegree = degree(topC);
+  const bottomDegree = degree(bottomC);
+  let horizontal = "none", horizValue = null;
+  if (topDegree < bottomDegree) { horizontal = "y = 0"; horizValue = 0; }
+  else if (topDegree === bottomDegree) {
+    horizValue = topC[topDegree] / bottomC[bottomDegree];
+    horizontal = "y = " + shortNumber(horizValue);
+  }
+
+  return {
+    rows: rows, leftRuns: leftRuns, rightRuns: rightRuns,
+    found: found, infinite: infinite, limit: limit, message: message,
+    defined: defined, valueAtA: valueAtA,
+    vertical: leftRuns || rightRuns, horizontal: horizontal, horizValue: horizValue
+  };
+}
+
+function setPill(id, text, kind) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "pill" + (kind ? " " + kind : "");
+}
+
+function show(topC, bottomC, a) {
+  document.getElementById("showFunc").textContent =
+    "f(x) = (" + polynomialText(topC) + ") / (" + polynomialText(bottomC) + ")";
+
+  const r = work(topC, bottomC, a);
+
+  const big = document.getElementById("bigValue");
+  const cap = document.getElementById("bigCap");
+  if (r.found) {
+    big.textContent = shortNumber(r.limit);
+    big.className = "big";
+    cap.textContent = "the limit as x goes to " + shortNumber(a);
+  } else if (r.infinite) {
+    big.textContent = r.limit === 0 && r.rows[5].left > 0 ? "+infinity" : "-infinity";
+    big.className = "big bad";
+    cap.textContent = "the limit as x goes to " + shortNumber(a);
+  } else {
+    big.textContent = "Does not exist";
+    big.className = "big bad";
+    cap.textContent = "as x goes to " + shortNumber(a);
+  }
+
+  setPill("fValue", r.defined ? shortNumber(r.valueAtA) : "not defined",
+          r.defined ? "yes" : "no");
+  const continuous = r.defined && r.found &&
+    Math.abs(r.valueAtA - r.limit) <= 0.001 * (1 + Math.abs(r.limit));
+  setPill("fCont", continuous ? "yes" : "no", continuous ? "yes" : "no");
+  setPill("fVert", r.vertical ? "x = " + shortNumber(a) : "none", r.vertical ? "no" : "");
+  setPill("fHoriz", r.horizontal, "");
+
+  document.getElementById("say").textContent = r.message;
+
+  const body = document.getElementById("rows");
+  body.innerHTML = "";
+  for (const row of r.rows) {
+    const tr = document.createElement("tr");
+    for (const cell of [row.step, number(row.left), number(row.right), number(row.gap)]) {
+      const td = document.createElement("td");
+      td.textContent = cell;
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+
+  drawPlot(topC, bottomC, a, r);
+}
+
+function drawPlot(topC, bottomC, a, r) {
+  const canvas = document.getElementById("plot");
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 900;
+  const height = 240;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const g = canvas.getContext("2d");
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  g.clearRect(0, 0, width, height);
+
+  const span = Math.min(4, Math.max(1.5, Math.abs(a) * 0.4));
+  const xFrom = a - span;
+  const xTo = a + span;
+  const points = [];
+  const N = 700;
+  for (let i = 0; i <= N; i++) {
+    const x = xFrom + (xTo - xFrom) * i / N;
+    const bottom = evaluate(bottomC, x);
+    const y = Math.abs(bottom) < 1e-12 ? NaN : evaluate(topC, x) / bottom;
+    points.push([x, y]);
+  }
+
+  const seen = points.map(pt => pt[1]).filter(v => isFinite(v)).sort((u, v) => u - v);
+  let yMin = -1, yMax = 1;
+  if (seen.length > 10) {
+    const low = seen[Math.floor(seen.length * 0.25)];
+    const high = seen[Math.floor(seen.length * 0.75)];
+    const spread = Math.max(high - low, 1e-6);
+    yMin = low - 1.3 * spread;
+    yMax = high + 1.3 * spread;
+  }
+  if (yMax - yMin < 1e-9) { yMax += 1; yMin -= 1; }
+  const pad = (yMax - yMin) * 0.14;
+  yMin -= pad; yMax += pad;
+
+  const left = 46, right = width - 14, top = 12, bottom = height - 24;
+  const px = x => left + (x - xFrom) / (xTo - xFrom) * (right - left);
+  const py = y => bottom - (y - yMin) / (yMax - yMin) * (bottom - top);
+
+  g.strokeStyle = "#ece6d8";
+  g.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const y = top + (bottom - top) * i / 6;
+    g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke();
+  }
+
+  g.strokeStyle = "#b9b2a1";
+  g.beginPath(); g.moveTo(left, py(0)); g.lineTo(right, py(0)); g.stroke();
+  g.beginPath(); g.moveTo(px(0), top); g.lineTo(px(0), bottom); g.stroke();
+
+  if (r.vertical) {
+    g.strokeStyle = "#d8a06a";
+    g.setLineDash([5, 4]);
+    g.beginPath(); g.moveTo(px(a), top); g.lineTo(px(a), bottom); g.stroke();
+    g.setLineDash([]);
+  }
+
+  g.strokeStyle = "#0f6b5c";
+  g.lineWidth = 2;
+  g.beginPath();
+  let drawing = false;
+  for (let i = 0; i < points.length; i++) {
+    const x = points[i][0], y = points[i][1];
+    const inside = isFinite(y) && y > yMin - 1e6 && y < yMax + 1e6;
+    const jump = i > 0 && Math.abs(py(y) - py(points[i - 1][1])) > height;
+    if (!inside || jump) { drawing = false; continue; }
+    if (!drawing) { g.moveTo(px(x), py(y)); drawing = true; }
+    else g.lineTo(px(x), py(y));
+  }
+  g.stroke();
+
+  g.fillStyle = "#a9601c";
+  if (r.found) {
+    g.beginPath();
+    g.arc(px(a), py(r.limit), 4.5, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  g.fillStyle = "#6f6a5f";
+  g.font = "12px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText("x = " + shortNumber(a), Math.min(px(a) + 6, right - 60), bottom + 16);
+  g.fillStyle = "#a9a293";
+  g.font = "11px ui-monospace, Menlo, Consolas, monospace";
+  g.fillText(shortNumber(xFrom), left, height - 4);
+  const lastLabel = shortNumber(xTo);
+  g.fillText(lastLabel, right - g.measureText(lastLabel).width, height - 4);
+
+  document.getElementById("plotNote").textContent = r.vertical
+    ? "The dashed line is the vertical asymptote at x = " + shortNumber(a) + "."
+    : "The dot marks the point (" + shortNumber(a) + ", " +
+      shortNumber(r.limit || 0) + ").";
+}
+
+function run() {
+  const errorBox = document.getElementById("error");
+  errorBox.textContent = "";
+  const top = readNumbers(document.getElementById("top").value);
+  const bottom = readNumbers(document.getElementById("bottom").value);
+  const a = Number(document.getElementById("point").value);
+
+  if (!top) {
+    errorBox.textContent = "The top p(x) needs numbers, for example 1 0 -4.";
+    return;
+  }
+  if (!bottom) {
+    errorBox.textContent = "The bottom q(x) needs numbers, for example 1 -2.";
+    return;
+  }
+  if (!isFinite(a)) { errorBox.textContent = "The point a has to be a number."; return; }
+  const bottomC = toCoefficients(bottom);
+  if (bottomC.every(v => Math.abs(v) < 1e-12)) {
+    errorBox.textContent = "q(x) cannot be zero everywhere.";
+    return;
+  }
+  show(toCoefficients(top), bottomC, a);
+}
+
+document.getElementById("run").addEventListener("click", run);
+document.getElementById("point").addEventListener("keydown", e => {
+  if (e.key === "Enter") run();
+});
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.getElementById("top").value = chip.dataset.top;
+    document.getElementById("bottom").value = chip.dataset.bottom;
+    document.getElementById("point").value = chip.dataset.point;
+    run();
+  });
+});
+
+window.addEventListener("resize", () => {
+  const top = readNumbers(document.getElementById("top").value);
+  const bottom = readNumbers(document.getElementById("bottom").value);
+  const a = Number(document.getElementById("point").value);
+  if (!top || !bottom || !isFinite(a)) return;
+  const topC = toCoefficients(top);
+  const bottomC = toCoefficients(bottom);
+  drawPlot(topC, bottomC, a, work(topC, bottomC, a));
+});
+
+run();
+</script>
+</body>
+</html>
